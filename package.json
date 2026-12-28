@@ -1,0 +1,9 @@
+{
+  "name": "al-quran",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AL QURAN - The Holy Quran: 114 Surahs, 30 Parahs, 6,236 Ayahs with translations, audio recitation and listening mode.",
+  "scripts": {
+    "start": "python3 -m http.server 8000"
+  }
+}

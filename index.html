@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>AL QURAN — القرآن الكريم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:ital,wght@0,400;0,700;1,400&family=Marcellus&family=Noto+Nastaliq+Urdu:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="b-ar">القرآن الكريم</div>
+      <div class="b-en">AL QURAN</div>
+      <div class="b-sub">The Holy Quran</div>
+    </div>
+    <nav class="nav" id="sideNav"></nav>
+    <div class="side-foot">
+      <div class="orn">✦ ✦ ✦</div>
+      114 Surahs · 30 Parahs<br>6,236 Ayahs
+    </div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div class="t-brand"><span class="t-ar">القرآن الكريم</span><span class="t-en">AL QURAN</span></div>
+      <button class="icon-btn" data-action="theme" aria-label="Toggle dark and light mode" id="themeBtnTop"></button>
+    </div>
+    <div id="view">
+      <div class="loader"><div class="l-ar">القرآن الكريم</div><p>Loading the Holy Quran…</p></div>
+    </div>
+  </main>
+</div>
+
+<nav class="mobile-nav" id="mobileNav"></nav>
+
+<div class="player" id="player" aria-label="Audio player">
+  <div class="player-top">
+    <button class="p-btn" data-action="p-prev" aria-label="Previous Ayah"></button>
+    <button class="p-btn main" data-action="p-toggle" aria-label="Play or pause"></button>
+    <button class="p-btn" data-action="p-next" aria-label="Next Ayah"></button>
+    <div class="p-info"><div class="p-title" id="pTitle">—</div><div class="p-sub" id="pSub">—</div></div>
+    <button class="p-btn" data-action="p-close" aria-label="Stop recitation" title="Stop recitation"></button>
+  </div>
+  <div class="player-prog">
+    <span id="pCur">0:00</span>
+    <input type="range" id="pSeek" min="0" max="1000" value="0" aria-label="Audio progress">
+    <span id="pDur">0:00</span>
+  </div>
+</div>
+<audio id="audio" preload="auto"></audio>
+<audio id="corrAudio" preload="auto" playsinline hidden></audio>
+<div class="toast" id="toast" role="status"></div>
+
+<div class="reader-fab" id="readerFab" aria-label="Tarjuma and auto-scroll speed controls">
+  <button class="fab-tarjuma" data-action="tarjuma" id="tarjumaBtn" aria-pressed="true">Tarjuma <span class="ur" lang="ur">ترجمہ</span></button>
+  <span class="fab-div" aria-hidden="true"></span>
+  <button class="fab-play" data-action="autoscroll-toggle" id="autoBtn" aria-label="Pause auto-scroll"></button>
+  <label class="fab-speed"><span class="fab-speed-label">Speed</span>
+    <input type="range" id="speedRange" min="0.25" max="4" step="0.25" value="0.75" aria-label="Auto-scroll speed, 0.25 times to 4 times">
+    <span id="speedVal">0.75×</span></label>
+</div>
+
+<div class="listen-wrap" id="listenWrap">
+  <button class="listen-btn" data-action="listening-toggle" id="listenBtn" aria-pressed="false" aria-label="Listening mode — read aloud and the app listens">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21M8.5 21h7"/></svg>
+    LISTENING <span id="listenBtnState">OFF</span> <span class="listen-dot" aria-hidden="true"></span>
+  </button>
+  <div class="listen-panel" id="listenPanel" hidden aria-live="polite">
+    <div class="lp-head">
+      <span class="lp-light" id="lpLight" aria-hidden="true"></span>
+      <span class="lp-title">LISTENING</span>
+      <span class="lp-onoff" id="lpOnOff">OFF</span>
+      <span class="lp-ref" id="lpRef"></span>
+      <button class="lp-close" data-action="listening-close" aria-label="Close Listening panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    </div>
+    <p class="lp-status" id="lpStatus"></p>
+    <div class="lp-words" id="lpWords" lang="ar" dir="rtl" hidden></div>
+    <div class="lp-heard" id="lpHeard">
+      <span class="h-label">🎙 YOU SAID (LIVE)</span>
+      <span class="h-text" id="lpHeardText"><span class="h-none">— nothing heard yet —</span></span>
+    </div>
+    <div class="lp-mistake" id="lpMistake" role="alert"></div>
+    <div class="lp-correction" id="lpCorrection" hidden>
+      <p class="lp-corr-status" id="lpCorrStatus"></p>
+      <button class="lp-again" id="lpAgainBtn" data-action="listening-again" hidden>🔊 Hear Correct Word Again</button>
+    </div>
+    <div class="lp-mistakes" id="lpMistakesWrap" hidden>
+      <h3 id="lpMistakesTitle">Mistakes (0)</h3>
+      <ul id="lpMistakes"></ul>
+    </div>
+    <div class="lp-controls" id="lpControls">
+      <button data-action="listening-restart" id="lpRestartBtn">Restart Ayah</button>
+      <button data-action="listening-skip">Skip Ayah</button>
+      <button class="stop" data-action="listening-stop">Stop</button>
+    </div>
+    <p class="lp-note">Listening is simple: the microphone stays <strong>ON</strong> the whole time — just read aloud. Every wrong or skipped word is flagged at once — red light, beep-beep, and a written entry above showing the Ayah, the correct word and the word heard — and Qari Sahab recites only that word, then stops by himself. Then simply read it correctly: the mistake clears, the light turns <strong>green</strong> and reading moves ahead. No button to tap, nothing to get stuck on. The page also moves down as you finish each Ayah. Tajweed names (Ghunna, Ikhfa, Idgham…) are a best-effort hint only — this is not a teacher's judgement and it cannot hear exact pronunciation like a Qari. If it flags a word you read correctly, the microphone may have misheard — just repeat the word.</p>
+  </div>
+</div>
+
+<div class="book-overlay" id="bookOverlay" aria-hidden="true" title="Tap to skip">
+  <div class="book-glow"></div>
+  <div class="book-scene">
+    <div class="book-shift">
+      <div class="book">
+        <div class="book-back"></div>
+        <div class="book-pages">
+          <div class="page-inner">
+            <div class="pg-orn">۞</div>
+            <div class="pg-badge" id="bookBadge"></div>
+            <div class="pg-bismillah" lang="ar" dir="rtl">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</div>
+            <div class="pg-title-ar" id="bookTitleAr" lang="ar" dir="rtl"></div>
+            <div class="pg-rule"><span>✦</span></div>
+            <div class="pg-title-en" id="bookTitleEn"></div>
+            <div class="pg-sub" id="bookSub"></div>
+            <div class="pg-excerpt" id="bookExcerpt" lang="ar" dir="rtl"></div>
+          </div>
+        </div>
+        <div class="book-leaf leaf3"><div class="leaf-face"><div class="leaf-text" data-page="4" lang="ar" dir="rtl"></div></div><div class="leaf-face leaf-back"><div class="leaf-text" data-page="5" lang="ar" dir="rtl"></div></div></div>
+        <div class="book-leaf leaf2"><div class="leaf-face"><div class="leaf-text" data-page="2" lang="ar" dir="rtl"></div></div><div class="leaf-face leaf-back"><div class="leaf-text" data-page="3" lang="ar" dir="rtl"></div></div></div>
+        <div class="book-leaf leaf1"><div class="leaf-face"><div class="leaf-text" data-page="0" lang="ar" dir="rtl"></div></div><div class="leaf-face leaf-back"><div class="leaf-text" data-page="1" lang="ar" dir="rtl"></div></div></div>
+        <div class="book-cover">
+          <div class="cover-face cover-front">
+            <div class="cover-frame">
+              <div class="cover-medallion"><span lang="ar">القرآن</span></div>
+              <div class="cover-title" lang="ar" dir="rtl">القرآن الكريم</div>
+              <div class="cover-name" id="coverName" lang="ar" dir="rtl"></div>
+              <div class="cover-sub" id="coverSub"></div>
+              <div class="cover-orn">✦ ✦ ✦</div>
+            </div>
+          </div>
+          <div class="cover-face cover-inside"></div>
+        </div>
+      </div>
+    </div>
+    <div class="book-shadow"></div>
+  </div>
+  <div class="book-caption" id="bookCaption"></div>
+</div>
+
+<script src="js/app.js"></script>
+
+</body>
+</html>
