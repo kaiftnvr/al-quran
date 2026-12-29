@@ -56,7 +56,40 @@
 </div>
 <audio id="audio" preload="auto"></audio>
 <audio id="corrAudio" preload="auto" playsinline hidden></audio>
+<audio id="learnAudio" preload="auto" playsinline hidden></audio>
+
+<div class="learn-bar" id="learnBar" hidden aria-live="polite">
+  <div class="lb-top">
+    <span class="lb-light" aria-hidden="true"></span>
+    <span class="lb-title">LEARNING</span>
+    <span class="lb-ref" id="lbRef"></span>
+    <span class="lb-prog" id="lbProg"></span>
+  </div>
+  <p class="lb-status" id="lbStatus"></p>
+  <p class="lb-heard" id="lbHeard"><span class="h-label">🎙 YOU SAID</span><span class="h-none">— nothing heard yet —</span></p>
+  <div class="lb-controls">
+    <button class="lb-round" data-action="learn-prev" id="lbPrev" aria-label="Previous Ayah"></button>
+    <button class="lb-replay" data-action="learn-replay" aria-label="Qari Sahab se ye Ayah phir suniye"></button>
+    <button class="lb-start" data-action="learn-start" id="lbStart">START</button>
+    <button class="lb-done" data-action="learn-done" id="lbDone" hidden>Ho gaya ✓</button>
+    <button class="lb-round" data-action="learn-next" id="lbNext" aria-label="Next Ayah"></button>
+  </div>
+</div>
 <div class="toast" id="toast" role="status"></div>
+<div class="voice-notice" id="voiceNotice" role="alert"><button class="vn-close" data-action="voice-notice-close" aria-label="Close message"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button><div class="vn-text"></div></div>
+
+<div class="vp-overlay" id="voicePicker" hidden>
+  <div class="vp-card" id="voicePickerCard" role="dialog" aria-modal="true" aria-label="Choose voice — آواز منتخب کریں">
+    <div class="vp-head">
+      <div class="vp-title">
+        <h2>Awaaz <span class="ur" lang="ur" dir="rtl">آواز منتخب کریں</span></h2>
+        <p>Tarjuma · Hadith — mard (male) awaaz, bhaari aur saaf</p>
+      </div>
+      <button class="vp-close" data-action="voice-picker-close" aria-label="Close voice picker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    </div>
+    <div class="vp-body" id="voicePickerBody"></div>
+  </div>
+</div>
 
 <div class="reader-fab" id="readerFab" aria-label="Tarjuma and auto-scroll speed controls">
   <button class="fab-tarjuma" data-action="tarjuma" id="tarjumaBtn" aria-pressed="true">Tarjuma <span class="ur" lang="ur">ترجمہ</span></button>
@@ -100,7 +133,7 @@
       <button data-action="listening-skip">Skip Ayah</button>
       <button class="stop" data-action="listening-stop">Stop</button>
     </div>
-    <p class="lp-note">Listening is simple: the microphone stays <strong>ON</strong> the whole time — just read aloud. Every wrong or skipped word is flagged at once — red light, beep-beep, and a written entry above showing the Ayah, the correct word and the word heard — and Qari Sahab recites only that word, then stops by himself. Then simply read it correctly: the mistake clears, the light turns <strong>green</strong> and reading moves ahead. No button to tap, nothing to get stuck on. The page also moves down as you finish each Ayah. Tajweed names (Ghunna, Ikhfa, Idgham…) are a best-effort hint only — this is not a teacher's judgement and it cannot hear exact pronunciation like a Qari. If it flags a word you read correctly, the microphone may have misheard — just repeat the word.</p>
+    <p class="lp-note">Listening is simple: the microphone stays <strong>ON</strong> the whole time — just read aloud, in your own voice and pace; you do not have to sound like Qari Sahab. Only a genuinely wrong, skipped or extra word is flagged — red light, beep-beep, and a written entry above showing the Ayah, the correct word and the word heard — and Qari Sahab recites only that word, then stops by himself. Then simply read it correctly yourself: reading stops at that word and the next Ayah does not start until you have read it correctly — then the mistake clears, the light turns <strong>green</strong> and reading moves ahead. No button to tap, nothing to get stuck on. The page also moves down as you finish each Ayah. Tajweed names (Ghunna, Ikhfa, Idgham…) are a best-effort hint only — this is not a teacher's judgement and it cannot hear exact pronunciation like a Qari. If it flags a word you read correctly, the microphone may have misheard — just repeat the word.</p>
   </div>
 </div>
 
