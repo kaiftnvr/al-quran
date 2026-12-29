@@ -1006,3 +1006,57 @@ html[data-theme="dark"] .enc-sec h4{color:var(--gold2)}
 .enc-meta .hd-ref{margin-top:0}
 .enc-source{margin-top:18px;font-size:.85rem;color:var(--ink2);text-align:center}
 .enc-one .enc-source{text-align:left}
+
+/* ---------- mobile drawer menu (left se, laptop jaisa sidebar) ---------- */
+.menu-btn{display:none}
+.drawer-close{display:none}
+.drawer-scrim{display:none}
+@media (max-width:900px){
+  .topbar{padding:10px 14px;gap:12px}
+  .menu-btn{display:flex;align-items:center;justify-content:center;width:42px;height:42px;flex:0 0 42px;
+    border-radius:12px;border:1px solid rgba(227,200,120,.45);background:rgba(255,253,246,.08);
+    color:#f5eedd;padding:0}
+  .menu-btn svg{width:21px;height:21px}
+  .topbar .t-brand{flex:1;min-width:0}
+  /* sidebar ab chhupa nahi — left drawer ban gaya hai */
+  .sidebar{display:flex;position:fixed;top:0;left:0;bottom:0;height:100dvh;z-index:95;
+    width:min(84vw,300px);flex:none;padding:22px 16px calc(18px + env(safe-area-inset-bottom,0px));
+    transform:translateX(-105%);transition:transform .34s cubic-bezier(.32,.72,.24,1);
+    box-shadow:24px 0 60px -18px rgba(0,0,0,.55);overflow-y:auto;-webkit-overflow-scrolling:touch}
+  body.drawer-open .sidebar{transform:translateX(0)}
+  body.drawer-open{overflow:hidden}
+  .drawer-close{display:flex;align-items:center;justify-content:center;align-self:flex-end;
+    width:38px;height:38px;min-height:38px;border-radius:50%;padding:0;margin-bottom:2px;
+    border:1px solid rgba(227,200,120,.45);background:rgba(255,253,246,.07);color:#f5eedd}
+  .drawer-close svg{width:16px;height:16px}
+  .drawer-scrim{display:block;position:fixed;inset:0;z-index:90;background:rgba(3,18,12,.55);
+    opacity:0;pointer-events:none;transition:opacity .3s ease;
+    -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+  .drawer-scrim[hidden]{display:none}
+  body.drawer-open .drawer-scrim{opacity:1;pointer-events:auto}
+  .sidebar .brand{padding-top:0}
+  .nav button{min-height:48px;font-size:1rem}
+  /* bottom bar: sirf 4 saaf tabs, baaki sab drawer mein */
+  .mobile-nav{display:flex;grid-template-columns:none;gap:4px;padding:7px}
+  .mobile-nav button{flex:1;min-height:54px;padding:6px 2px;font-size:.64rem}
+  .mobile-nav button svg{width:20px;height:20px}
+  .mobile-nav button .ur{font-size:.86rem;line-height:1.55}
+  /* 3x3 grid wale purane offsets wapas normal */
+  .wrap{padding-bottom:128px}
+  .player{bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .toast{bottom:calc(182px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .learn-bar{bottom:calc(90px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .learn-wrap{padding-bottom:390px}
+  .listen-panel{bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  /* chhoti screen par bheed kam: hero aur cards saaf */
+  .hero{padding:34px 16px 38px}
+  .hero h1{font-size:clamp(2.6rem,13vw,4rem)}
+  section{margin-top:30px}
+  .sec-head h2{font-size:1.4rem}
+  img{max-width:100%}
+  body{overflow-x:hidden}
+}
+@media (max-width:400px){
+  .topbar .t-en{display:none}
+  .mobile-nav button{font-size:.58rem}
+}

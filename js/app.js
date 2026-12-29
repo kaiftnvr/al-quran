@@ -83,13 +83,19 @@ function ayah(g){return DB.ayahs[g]}    // [surah, numInSurah, juz, ar, en, hi, 
 function refOf(g){var a=ayah(g);return a[0]+":"+a[1]}
 function revLabel(r){return r==="Meccan"?"Makki":"Madani"}
 function toast(msg){var t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show")},2600)}
-function stripAr(s){return s.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,"")
-  .replace(/[ٱإآأ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي")
+function stripAr(s){return s.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u08D3-\u08E1\u08E3-\u08FF]/g,"")
+  .replace(/[ٱإآأٲٳٵ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/[ؤٶ]/g,"و").replace(/[ئٸ]/g,"ي")
   /* Urdu-script letters a recogniser on an Urdu-locale device returns
      for the same Arabic sounds: اللہ، الرحیم، ک — same word, never a
-     mistake (this alone used to flag بِسْمِ اللَّهِ itself) */
-  .replace(/[\u06BE\u06C1\u06C3]/g,"ه").replace(/[\u06CC\u06D2]/g,"ي")
-  .replace(/[\u06A9\u06AF]/g,"ك").replace(/\u06BA/g,"ن")}
+     mistake (this alone used to flag بِسْمِ اللَّهِ itself). The
+     retroflex/aspirate letters ٹ ڈ ڑ پ چ ژ only exist in Urdu
+     spelling, so folding them to their nearest Arabic letter can
+     never turn one Arabic word into another. */
+  .replace(/[\u06BE\u06C1\u06C3]/g,"ه").replace(/[\u06CC\u06D2\u06D3]/g,"ي")
+  .replace(/[\u06A9\u06AF]/g,"ك").replace(/\u06BA/g,"ن")
+  .replace(/\u0679/g,"ت").replace(/\u0688/g,"د").replace(/\u0691/g,"ر")
+  .replace(/\u067E/g,"ب").replace(/\u0686/g,"ج").replace(/\u0698/g,"ز")
+  .replace(/\u06BE/g,"ه")}
 function norm(s){return stripAr(String(s).toLowerCase()).replace(/[^a-z0-9\u0600-\u06FF\u0900-\u097F: ]/g," ").replace(/\s+/g," ").trim()}
 function progressPct(){return DB? (state.read.size/DB.ayahs.length*100):0}
 function completedParahs(){var c=0;for(var j=1;j<=30;j++){if(juzAyahs[j].every(function(g){return state.read.has(g)}))c++}return c}
@@ -118,13 +124,43 @@ function renderNav(){
   html += '<button data-action="voice-picker">'+I.voice+
           '<span>Awaaz · <span class="ur" lang="ur" dir="rtl">آواز</span></span></button>';
   $("#sideNav").innerHTML = html;
-  $("#mobileNav").innerHTML = NAV.map(function(n){
+  var QUICK=["home","surahs","search","encyclopedia"];
+  $("#mobileNav").innerHTML = NAV.filter(function(n){return QUICK.indexOf(n[0])>-1}).map(function(n){
     var on = state.view===n[0] || (state.view==="learn-reader"&&n[0]==="learning") || (state.view==="reader" && ((state.reader.mode==="surah"&&n[0]==="surahs")||(state.reader.mode==="parah"&&n[0]==="parahs")));
     return '<button data-action="nav" data-view="'+n[0]+'" class="'+(on?"on":"")+'">'+n[2]+navLabel(n)+'</button>';
   }).join("");
   $("#themeBtnTop").innerHTML = document.documentElement.dataset.theme==="dark"?I.sun:I.moon;
 }
-function go(view){stopListening();stopLearning();stopSpeak();state.view=view;render();window.scrollTo({top:0})}
+function go(view){closeDrawer();stopListening();stopLearning();stopSpeak();state.view=view;render();window.scrollTo({top:0})}
+function openDrawer(){
+  document.body.classList.add("drawer-open");
+  var sc=$("#drawerScrim"); if(sc)sc.hidden=false;
+  var b=$("#menuBtn"); if(b)b.setAttribute("aria-expanded","true");
+}
+function closeDrawer(){
+  if(!document.body.classList.contains("drawer-open"))return;
+  document.body.classList.remove("drawer-open");
+  var sc=$("#drawerScrim"); if(sc)sc.hidden=true;
+  var b=$("#menuBtn"); if(b)b.setAttribute("aria-expanded","false");
+}
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeDrawer()});
+/* edge swipe: left kinare se swipe = drawer open, drawer par left swipe = close */
+(function(){
+  var sx=null,sy=null;
+  document.addEventListener("touchstart",function(e){
+    if(window.innerWidth>900)return;
+    var t=e.changedTouches[0]; sx=t.clientX; sy=t.clientY;
+  },{passive:true});
+  document.addEventListener("touchend",function(e){
+    if(sx==null||window.innerWidth>900)return;
+    var t=e.changedTouches[0],dx=t.clientX-sx,dy=Math.abs(t.clientY-sy);
+    if(dy<70){
+      if(sx<28&&dx>64)openDrawer();
+      else if(document.body.classList.contains("drawer-open")&&dx<-64)closeDrawer();
+    }
+    sx=null;
+  },{passive:true});
+})();
 function tarjumaOnByDefault(){state.showUr=true;state.showEn=true;state.showHi=true}
 function doOpenSurah(n,focusG){stopListening();stopLearning();stopSpeak();pauseAutoScroll();tarjumaOnByDefault();state.reader={mode:"surah",id:n,focus:(focusG==null?null:focusG),limit:90};state.view="reader";render();afterReaderOpen();if(focusG==null)startAutoScroll(1500)}
 function doOpenParah(j,focusG){stopListening();stopLearning();stopSpeak();pauseAutoScroll();tarjumaOnByDefault();state.reader={mode:"parah",id:j,focus:(focusG==null?null:focusG),limit:90};state.view="reader";render();afterReaderOpen();if(focusG==null)startAutoScroll(1500)}
@@ -2725,14 +2761,14 @@ function learnUserTurn(audioFailed){
   learn.makeRec=function(){
     var rec=new SR();
     rec.lang="ar-SA";
-    rec.continuous=!/iP(hone|ad|od)/.test(navigator.userAgent);
-    rec.interimResults=true;rec.maxAlternatives=1;
+    rec.continuous=!isIOSLike();
+    rec.interimResults=true;rec.maxAlternatives=5;
     rec.onresult=function(ev){
       if(rec!==learn.rec||learn.phase!=="user")return;
       learn.lastSpeechAt=Date.now();
       var interim="";
       for(var i=ev.resultIndex;i<ev.results.length;i++){
-        var r=ev.results[i],txt=r[0]?r[0].transcript:"";
+        var r=ev.results[i],txt=bestTranscript(r,learn.expected,learn.ptr);
         if(r.isFinal){
           var tokens=arTokens(txt);
           if(learn.dedupe.length){
@@ -2826,6 +2862,10 @@ function learnCommitInterim(flushAll){
     return;
   }
   var fresh=toks.slice(learn.interimCommitted,end);
+  if(!flushAll&&!tokensPlausible(fresh,learn.expected,learn.ptr)){
+    learn.interimTimer=setTimeout(function(){learnCommitInterim(true)},2400);
+    return;
+  }
   learn.interimCommitted=end;
   learn.dedupe=learn.dedupe.concat(fresh);
   learn.heard.push(fresh.join(" "));learn.heardAny=true;
@@ -2844,7 +2884,7 @@ function learnSwallowPrefix(h){
   if(learn.ptr<4&&isBismillahAt(learn.expected,0))return false;
   for(var i=0;i<6&&learn.ptr+i<learn.expected.length;i++)
     if(matchWord(learn.expected[learn.ptr+i].w,"بسم")||
-       matchWord(learn.expected[learn.ptr+i].w,"اعوذ"))return false;
+       matchWord(learn.expected[learn.ptr+i].w,"أعوذ"))return false;
   var started=tryPrefix(h,learn.prefixPhrases,null);
   if(started){learn.prefixCands=started.cands;return true}
   return false;
@@ -2871,6 +2911,16 @@ function learnFeedTokens(tokens){
         }
         learn.ptr++;learnPaintWords();learnCheckComplete();return;
       }
+      if(exp&&isPrefixOfWord(first+h,exp.w)){
+        learn.splitPending=first+h;
+        clearTimeout(learn.splitTimer);
+        learn.splitTimer=setTimeout(function(){
+          if(!learn.splitPending||learn.phase!=="user")return;
+          var f2=learn.splitPending;learn.splitPending=null;
+          learnProcessToken(f2,true);learnUpdateBar();
+        },1500);
+        return;
+      }
       learnProcessToken(first,true);
       if(learn.phase!=="user")return;
     }
@@ -2880,7 +2930,7 @@ function learnFeedTokens(tokens){
 }
 function learnProcessToken(h,noSplit){
   if(!h||learn.phase!=="user")return;
-  if(h==="امين"||h==="صدق")return;
+  if((h==="امين"||h==="أمين"||h==="صدق"))return;
   if(h.length===1&&!(learn.expected[learn.ptr]&&h===learn.expected[learn.ptr].w))
     return; /* one clipped letter is never a mistake */
   if(learnSwallowPrefix(h))return;
@@ -3495,16 +3545,78 @@ var MUQATTAAT={
 };
 var UTHMANI_SPELLING={"ذالك":"ذلك","هاذا":"هذا","هاذه":"هذه","هاولاء":"هولاء",
   "الرحمان":"الرحمن","الاه":"اله","لاكن":"لكن","اولائك":"اوليك","الائك":"اليك"};
+/* The vowel (harkat) on a word's first letter is part of the reading:
+   ٱلرَّحْمَٰن read "Ir-Rahman" is a mistake, not an accent. Plain
+   normalisation used to erase it — إ folded to ا and every kasra
+   stripped — so إِ لرحمن matched الرحمن exactly and was never
+   flagged. So an EXPLICIT initial vowel is kept as a marker on the
+   normalised word: أ = a-vowel, إ = i-vowel, ؤ = u-vowel. A plain
+   initial ا means "no vowel shown" (the recogniser usually writes
+   none) and stays ambiguous: it matches any marker. Only an explicit
+   marker against a different explicit marker is a harkat mistake
+   (see harkatConflict in matchWord). The expected side gets its
+   marker from the Quran text itself: a written hamza or vowel mark,
+   or hamzatul-wasl pronounced by its rule (ال = a; otherwise u when
+   the third letter carries damma, else i — ٱقْرَأْ iqra, ٱدْعُ ud'u). */
+function initialVowelMarker(w){
+  var s=String(w).replace(/^[\sۖۗۘۙۚۛۜ۝۞﴿﴾()«».,;:!?؟،؛"']+/,"");
+  var c=s.charAt(0);
+  if(c==="إ"||c==="\u0673")return "إ";
+  if(c==="أ"||c==="آ"||c==="\u0672"||c==="\u0675")return "أ";
+  if(c!=="ا"&&c!=="ٱ")return null;
+  var marks=s.slice(1).match(/^[\u064B-\u065F\u0670]*/)[0];
+  if(marks.indexOf("\u0650")>-1)return "إ"; /* kasra */
+  if(marks.indexOf("\u064E")>-1)return "أ"; /* fatha */
+  if(marks.indexOf("\u064F")>-1)return "ؤ"; /* damma */
+  if(c==="ا")return null; /* plain alif: vowel not shown */
+  /* hamzatul-wasl with no vowel written: ال is read "a" (ar-rahman,
+     al-hamdu); any other word takes u if its third letter has damma,
+     else i (iqra, ihdina, ud'u) */
+  var letters=[],i,ch;
+  for(i=0;i<s.length&&letters.length<3;i++){
+    ch=s.charAt(i);
+    if(/[\u0621-\u064A\u0671]/.test(ch))letters.push(i);
+  }
+  if(letters.length>1&&s.charAt(letters[1])==="ل")return "أ";
+  if(letters.length>2){
+    var third=s.slice(letters[2]+1).match(/^[\u064B-\u065F]*/)[0];
+    return third.indexOf("\u064F")>-1?"ؤ":"إ";
+  }
+  return "إ";
+}
+function foldVowelMarkers(w){
+  return String(w).replace(/[أإؤ]/g,"ا");
+}
+function harkatConflict(heard,expected){
+  var hm="أإؤ".indexOf(String(heard).charAt(0))>-1?String(heard).charAt(0):null;
+  var em="أإؤ".indexOf(String(expected).charAt(0))>-1?String(expected).charAt(0):null;
+  return !!(hm&&em&&hm!==em);
+}
 function arNormWord(w){
   /* the Uthmani dagger alef is a long "aa" the recogniser writes out in
      full (مَٰلِك -> مالك), so keep it as an alef instead of dropping it */
-  var n=stripAr(String(w).replace(/\u0670/g,"ا"))
+  var marker=initialVowelMarker(w);
+  var n=stripAr(String(w).replace(/\uFDF2/g,"الله")
+      .replace(/\uFDFD/g,"بسم الله الرحمن الرحيم")
+      .replace(/\uFDFA/g,"صلي الله عليه وسلم")
+      .replace(/\uFDFB/g,"جل جلاله")
+      .replace(/\u0670/g,"ا"))
     .replace(/[ۖۗۘۙۚۛۜ۝۞ۣ۟۠ۡۢۤۥۦۧۨ۩۪ۭ۫۬﴿﴾()«».,;:!?؟،؛"']/g,"")
     .trim();
-  return UTHMANI_SPELLING[n]||n;
+  n=UTHMANI_SPELLING[n]||n;
+  if(marker&&n.charAt(0)==="ا")n=marker+n.slice(1);
+  return n;
+}
+function isIOSLike(){
+  return /iP(hone|ad|od)/.test(navigator.userAgent)||
+    (navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 }
 function arTokens(text){
-  return String(text).split(/\s+/).map(arNormWord).filter(function(w){return w.length>0});
+  var out=[];
+  String(text).split(/\s+/).forEach(function(w){
+    arNormWord(w).split(/\s+/).forEach(function(t){if(t.length>0)out.push(t)});
+  });
+  return out;
 }
 function editDist(a,b){
   var m=a.length,n=b.length,i,j,prev=[],cur=[];
@@ -3517,10 +3629,22 @@ function editDist(a,b){
 }
 function wordVariants(w){
   var v=[w];
+  /* الحمد الله for الحمد لله is the recogniser's commonest spelling */
+  if(w==="لله"){v.push("الله");v.push("له")}
+  if(w==="الله")v.push("لله");
   function add(x){if(x&&x.length>=2&&v.indexOf(x)===-1)v.push(x)}
   if(w.indexOf("ال")===0&&w.length>3)add(w.slice(2));
   if(/^[وفبل]/.test(w)&&w.length>3)add(w.slice(1));
   if(/^[وف]ال/.test(w)&&w.length>4)add(w.slice(3));
+  /* attached preposition + article heard as one lump: بالحق، كالذي،
+     ولله — and للذين where ل + ال is written لل */
+  if(/^[بكل]ال/.test(w)&&w.length>4)add(w.slice(3));
+  if(/^لل/.test(w)&&w.length>3){add("ال"+w.slice(2));add(w.slice(2))}
+  if(/^[وف][بكل]ال/.test(w)&&w.length>5)add(w.slice(4));
+  /* ة is read "t" in idafa and "h" in pause; the recogniser writes
+     whichever it heard: رحمت الله for رحمة الله, and the reverse */
+  if(/ه$/.test(w)&&w.length>=3)add(w.slice(0,-1)+"ت");
+  if(/ت$/.test(w)&&w.length>=4)add(w.slice(0,-1)+"ه");
   /* sun letters: الشمس is pronounced ash-shams and the recogniser may
      write اشمس; الذين may come back اللذين with a doubled ل */
   if(w.indexOf("ال")===0&&w.length>3&&"تثدذرزسشصضطظن".indexOf(w.charAt(2))>-1)
@@ -3552,10 +3676,123 @@ function vowelOnlyDiff(h,e){
    Short words are not folded (قل must not become كل). */
 function phonFold(w){
   return w.replace(/[صث]/g,"س").replace(/[ذظض]/g,"ز").replace(/ط/g,"ت")
-    .replace(/ح/g,"ه").replace(/ق/g,"ك");
+    .replace(/ح/g,"ه").replace(/ق/g,"ك").replace(/غ/g,"خ");
+}
+/* Consonant skeleton: the word with its long vowels (ا و ي) removed,
+   first letter kept. The recogniser writes long vowels unreliably —
+   يقولون may come back يقلن, صالحات as صلحات — but the consonants
+   it heard are the word that was read. Two words whose skeletons
+   differ (رحيم رحم / رجيم رجم, يعلمون يعلمن / يعملون يعملن) are
+   genuinely different words and still flag. */
+function arSkeleton(w){
+  if(w.length<2)return w;
+  return w.charAt(0)+w.slice(1).replace(/[اوي]/g,"");
+}
+function skeletonDiff(h,e){
+  if(Math.min(h.length,e.length)<4)return false;
+  if(Math.abs(h.length-e.length)>2)return false;
+  if(h.charAt(0)!==e.charAt(0))return false;
+  var hs=arSkeleton(h),es=arSkeleton(e);
+  if(hs.length<3||hs!==es)return false;
+  /* A long vowel the recogniser dropped is forgiven; a long vowel
+     it heard as a DIFFERENT one is not — المؤمنون read as
+     المؤمنين is a real ending mistake and must still flag.
+     (Final ى/ا is one sound written two ways: موسى/موسا.) */
+  function vowels(w){
+    return w.replace(/ي$/,"ا").slice(1).split("").filter(function(c){
+      return "اوي".indexOf(c)>-1;
+    }).join("");
+  }
+  var hv=vowels(h),ev=vowels(e);
+  if(h.length===e.length)return hv===ev;
+  var shortV=h.length<e.length?hv:ev,longV=h.length<e.length?ev:hv,at=0;
+  for(var i=0;i<longV.length&&at<shortV.length;i++)
+    if(longV[i]===shortV[at])at++;
+  return at===shortV.length;
+}
+/* One recogniser slip in a longer word: a letter dropped/added, a
+   vowel written differently, or an acoustically close pair swapped
+   (س/ز, ت/د, ع/ا…). A strong consonant swapped for an unrelated
+   one (العالمين heard as الظالمين, الرحيم as الرجيم) is a real
+   misreading, not a slip, and must still flag. */
+function oneSlipOk(h,e){
+  if(editDist(h,e)>1)return false;
+  if(h.length!==e.length)return true;
+  /* و/ي is NOT a close pair: ون vs ين (المؤمنون/المؤمنين) is a
+     real ending difference the recogniser hears clearly */
+  var close=["عا","ءع","ءا","سز","تد","جش","سش","بف","بم","نم","لر","هخ","عخ","دز","اي","او"];
+  for(var i=0;i<h.length;i++){
+    if(h[i]===e[i])continue;
+    return close.indexOf(h[i]+e[i])>-1||close.indexOf(e[i]+h[i])>-1;
+  }
+  return true;
+}
+/* One adjacent-letter swap by the recogniser (يعلومن for يعلمون):
+   same letters, two neighbours transposed. A genuinely different
+   word needs a letter changed, not just swapped, so this stays
+   strict — first letter must agree and length at least 5. */
+function transposed(h,e){
+  if(h.length!==e.length||h.length<5||h.charAt(0)!==e.charAt(0))return false;
+  var diff=[];
+  for(var i=0;i<h.length;i++)if(h[i]!==e[i])diff.push(i);
+  if(!(diff.length===2&&diff[1]===diff[0]+1&&
+    h[diff[0]]===e[diff[1]]&&h[diff[1]]===e[diff[0]]))return false;
+  /* only when a long vowel moved (يعلومن for يعلمون): two strong
+     consonants swapped is a different word read aloud
+     (يعملون for يعلمون) and must still flag */
+  return "اوي".indexOf(h[diff[0]])>-1||"اوي".indexOf(h[diff[1]])>-1;
+}
+/* Every normalized word in the Quran, built once from the loaded
+   text. If the recogniser wrote a DIFFERENT real Quran word
+   (الحميد for الحمد, الدنيا for الدين, الظالمين for الضالين),
+   that is what was read — a real mistake — not a spelling slip.
+   Orthographic variants of the same word (بالحق/الحق, رحمت/رحمة,
+   كتابا/كتاب, الله/لله) share a variant form and still match, as
+   does ملك/مالك, both read in 1:4. A heard form that is not a
+   Quran word at all (السراط, المستكيم, يقلن) is the recogniser
+   garbling the right word, and the lenient rules below apply. */
+var QURAN_WORDS=null;
+function quranWords(){
+  if(QURAN_WORDS)return QURAN_WORDS;
+  if(typeof DB==="undefined"||!DB||!DB.ayahs)return null;
+  QURAN_WORDS={};
+  DB.ayahs.forEach(function(a){
+    a[3].split(/\s+/).forEach(function(w){
+      var n=foldVowelMarkers(arNormWord(w));
+      if(n)QURAN_WORDS[n]=true;
+    });
+  });
+  return QURAN_WORDS;
+}
+function differentQuranWord(heard,expected){
+  heard=foldVowelMarkers(heard);expected=foldVowelMarkers(expected);
+  if(heard===expected)return false;
+  var vocab=quranWords();
+  if(!vocab||!vocab[heard]||!vocab[expected])return false;
+  var pair=[heard,expected].sort().join("|");
+  if(pair==="مالك|ملك"||pair==="يخادعون|يخدعون")return false;
+  var hv=wordVariants(heard),ev=wordVariants(expected);
+  for(var i=0;i<hv.length;i++)if(ev.indexOf(hv[i])>-1){
+    /* الصلواه/الصلوات share a form only through the final ه/ت
+       swap on a long word — those are two different words.
+       Short ة words (رحمت/رحمة) are one word, two spellings. */
+    var finalSwap=heard.length===expected.length&&heard.length>6&&
+      heard.slice(0,-1)===expected.slice(0,-1)&&
+      "هت".indexOf(heard.charAt(heard.length-1))>-1&&
+      "هت".indexOf(expected.charAt(expected.length-1))>-1;
+    return finalSwap;
+  }
+  return true;
 }
 function matchWord(heard,expected){
   if(!heard||!expected)return false;
+  /* An explicit wrong initial vowel (إلرحمن read for ٱلرَّحْمَٰن) is a
+     real harkat mistake: flag it before every lenient rule below, or
+     the garble-tolerance would forgive it. A plain initial ا carries
+     no vowel information and never conflicts. */
+  if(harkatConflict(heard,expected))return false;
+  heard=foldVowelMarkers(heard);expected=foldVowelMarkers(expected);
+  if(differentQuranWord(heard,expected))return false;
   var hv=wordVariants(heard),ev=wordVariants(expected),i,j;
   for(i=0;i<hv.length;i++)for(j=0;j<ev.length;j++){
     var h=hv[i],e=ev[j];
@@ -3566,12 +3803,14 @@ function matchWord(heard,expected){
     if(Math.min(h.length,e.length)>=5&&Math.abs(h.length-e.length)<=2&&
        (h.indexOf(e)===0||e.indexOf(h)===0))return true;
     if(vowelOnlyDiff(h,e)||vowelOnlyDiff(hf,ef))return true;
+    if(skeletonDiff(h,e)||skeletonDiff(hf,ef))return true;
+    if(transposed(h,e)||transposed(hf,ef))return true;
     /* longer words: one recogniser slip in the middle still counts as
        the right word, but the first and last letters must agree, so a
        genuinely different word (يعلمون/يعملون, two changes; الرجيم
        for الرحيم, shorter) still flags */
     if(Math.min(h.length,e.length)>=7&&hf.charAt(0)===ef.charAt(0)&&
-       hf.charAt(hf.length-1)===ef.charAt(ef.length-1)&&editDist(hf,ef)<=1)return true;
+       hf.charAt(hf.length-1)===ef.charAt(ef.length-1)&&oneSlipOk(hf,ef))return true;
   }
   return false;
 }
@@ -3583,6 +3822,8 @@ function matchWord(heard,expected){
    letter-slip in a longer word all count as the right word. */
 function isPrefixOfWord(h,e){
   if(!h||!e||h.length<2)return false;
+  if(harkatConflict(h,e))return false;
+  h=foldVowelMarkers(h);e=foldVowelMarkers(e);
   var hv=wordVariants(h),ev=wordVariants(e),i,j;
   for(i=0;i<hv.length;i++)for(j=0;j<ev.length;j++){
     if(hv[i].length>=2&&hv[i].length<ev[j].length&&ev[j].indexOf(hv[i])===0)return true;
@@ -3592,12 +3833,130 @@ function isPrefixOfWord(h,e){
   return false;
 }
 function firstWordMatch(h,e){
+  if(harkatConflict(h,e))return false;
   if(matchWord(h,e)||isPrefixOfWord(h,e))return true;
-  var hf=phonFold(h),ef=phonFold(e);
+  var hf=phonFold(foldVowelMarkers(h)),ef=phonFold(foldVowelMarkers(e));
   /* beginning clipped by the microphone: heard is the tail of the word */
   if(ef.length>=4&&hf.length>=3&&ef.slice(ef.length-hf.length)===hf)return true;
-  if(Math.min(hf.length,ef.length)>=4&&editDist(hf,ef)<=1)return true;
+  if(Math.min(hf.length,ef.length)>=4&&oneSlipOk(hf,ef))return true;
   return false;
+}
+/* How well one heard token fits one expected word, for choosing
+   between the recogniser's alternatives. Exact beats variant beats
+   near-miss; a token that fits nothing scores 0. This only picks
+   which alternative to judge — acceptance itself is matchWord. */
+function matchQuality(h,e){
+  if(!h||!e)return 0;
+  if(harkatConflict(h,e))return -6; /* same word, wrong harkat: worse than garble */
+  if(h===e)return 10;
+  if(matchWord(h,e))return 8;
+  if(isPrefixOfWord(h,e))return 3;
+  var hf=phonFold(foldVowelMarkers(h)),ef=phonFold(foldVowelMarkers(e));
+  if(Math.min(hf.length,ef.length)>=4&&editDist(hf,ef)<=1)return 4;
+  var cp=0;
+  while(cp<Math.min(hf.length,ef.length)&&hf[cp]===ef[cp])cp++;
+  if(cp>=3)return 2;
+  return 0;
+}
+var OPENING_WORDS=["اعوذ","أعوذ","بالله","الشيطان","ألشيطان","الرجيم","ألرجيم","بسم",
+  "الرحمن","ألرحمن","الرحيم","ألرحيم","امين","أمين","صدق"];
+/* Pick the alternative that best lines up with the words the reader
+   should be on. Scored as a sequence alignment (not word by word),
+   so joined tokens (انشاءالله), split words, a skipped word, or
+   re-reading a few words back all line up properly instead of
+   throwing every following word off. The recogniser's own
+   confidence is only a tie-breaker. */
+function bestTranscript(result,expected,ptr){
+  if(!result||!result.length)return "";
+  if(result.length===1||!expected||!expected.length||ptr>=expected.length)
+    return result[0]?result[0].transcript:"";
+  /* If the recogniser's TOP alternative clearly heard a different
+     initial vowel on the very word expected here (إلرحمن for
+     ٱلرَّحْمَٰن), that is the reading — a lower alternative spelling
+     it plainly must not wash the harkat mistake away. Only the exact
+     same word with only the vowel changed triggers this, never a
+     generally garbled token. */
+  var topToks=arTokens(result[0].transcript);
+  for(var ti=0;ti<topToks.length&&ti<3;ti++){
+    for(var ej=Math.max(0,ptr-1);ej<Math.min(expected.length,ptr+3);ej++){
+      if(harkatConflict(topToks[ti],expected[ej].w)&&
+         foldVowelMarkers(topToks[ti])===foldVowelMarkers(expected[ej].w))
+        return result[0].transcript;
+    }
+  }
+  var best=result[0].transcript,bestScore=-1e9;
+  for(var a=0;a<result.length;a++){
+    var txt=result[a].transcript,toks=arTokens(txt);
+    var lo=Math.max(0,ptr-4),hi=Math.min(expected.length,ptr+toks.length+8);
+    var NEG=-1e9,dp=[],i,j,k;
+    for(i=0;i<=toks.length;i++){dp.push([]);for(j=lo;j<=hi;j++)dp[i][j]=NEG}
+    for(j=lo;j<=Math.min(hi,ptr+2);j++)dp[0][j]=-Math.abs(j-ptr)*1.5;
+    for(i=0;i<toks.length;i++){
+      for(j=lo;j<=hi;j++){
+        var cur=dp[i][j];
+        if(cur===NEG)continue;
+        var h=toks[i];
+        /* heard token fits nothing here: opening words are free,
+           anything else costs — but one garbled token must not
+           destroy the alignment of the rest */
+        var skipCost=OPENING_WORDS.indexOf(h)>-1?0:-3;
+        if(cur+skipCost>dp[i+1][j])dp[i+1][j]=cur+skipCost;
+        if(j<hi&&cur-4>dp[i][j+1])dp[i][j+1]=cur-4; /* expected word skipped */
+        if(j<expected.length){
+          var q=matchQuality(h,expected[j].w);
+          if(q>0&&cur+q>dp[i+1][j+1])dp[i+1][j+1]=cur+q;
+          /* several expected words heard as one token */
+          for(k=2;k<=4&&j+k<=expected.length;k++){
+            var joined=expected.slice(j,j+k).map(function(t){return t.w}).join("");
+            var jq=matchQuality(h,joined);
+            if(jq>=8&&cur+jq*k*0.9>dp[i+1][j+k])dp[i+1][j+k]=cur+jq*k*0.9;
+          }
+          /* one expected word split across two/three heard tokens */
+          if(i+1<toks.length&&matchWord(h+toks[i+1],expected[j].w)&&
+             cur+9>dp[i+2][j+1])dp[i+2][j+1]=cur+9;
+          if(i+2<toks.length&&matchWord(h+toks[i+1]+toks[i+2],expected[j].w)&&
+             cur+9>dp[i+3][j+1])dp[i+3][j+1]=cur+9;
+        }
+      }
+    }
+    var score=NEG;
+    for(j=lo;j<=hi;j++)if(dp[toks.length][j]>score)score=dp[toks.length][j];
+    score+=(result[a].confidence||0)*0.5;
+    if(score>bestScore){bestScore=score;best=txt}
+  }
+  return best;
+}
+/* Would these interim tokens be judged as correct reading (or as
+   opening/repeated words)? Interim results are revised constantly,
+   so a token that fits nothing yet is probably half-heard — it is
+   given a moment to settle before it can flag a mistake. Final
+   results are always judged at once. */
+function tokensPlausible(tokens,expected,ptr){
+  var p=ptr;
+  for(var i=0;i<tokens.length;i++){
+    var h=tokens[i];
+    if((h==="امين"||h==="أمين"||h==="صدق")||h.length===1)continue;
+    var exp=expected[p];
+    if(exp&&(matchWord(h,exp.w)||(exp.wordIdx===0&&firstWordMatch(h,exp.w)))){p++;continue}
+    var joinedOk=false;
+    for(var k=2;k<=4&&p+k<=expected.length;k++){
+      var joined=expected.slice(p,p+k).map(function(t){return t.w}).join("");
+      if(matchWord(h,joined)){p+=k;joinedOk=true;break}
+    }
+    if(joinedOk)continue;
+    if(exp&&isPrefixOfWord(h,exp.w))continue; /* word still being spoken */
+    var ahead=false;
+    for(var sk=1;sk<=3&&p+sk<expected.length;sk++)
+      if(matchWord(h,expected[p+sk].w)){p+=sk+1;ahead=true;break}
+    if(ahead)continue;
+    var back=false;
+    for(var b=Math.max(0,p-4);b<p;b++)
+      if(matchWord(h,expected[b].w)){back=true;break}
+    if(back)continue;
+    if(OPENING_WORDS.indexOf(h)>-1)continue;
+    return false;
+  }
+  return true;
 }
 function buildExpected(list){
   var out=[];
@@ -3723,13 +4082,13 @@ var batchFlags=[],batchCleared=[],batchEvent=0,lastFlagEvent=0,lastClearEvent=0;
    starts (الله الرحمن الرحيم) and joined tokens (بسمالله,
    الرحمنالرحيم) are accepted too. */
 function openingPhrases(){
-  return [["اعوذ","بالله","من","الشيطان","الرجيم"],
-          ["بالله","من","الشيطان","الرجيم"],
-          ["بسم","الله","الرحمن","الرحيم"],
-          ["الله","الرحمن","الرحيم"]];
+  return [["أعوذ","بالله","من","ألشيطان","ألرجيم"],
+          ["بالله","من","ألشيطان","ألرجيم"],
+          ["بسم","ألله","ألرحمن","ألرحيم"],
+          ["ألله","ألرحمن","ألرحيم"]];
 }
 function isBismillahAt(expected,idx){
-  var bismillah=["بسم","الله","الرحمن","الرحيم"];
+  var bismillah=["بسم","ألله","ألرحمن","ألرحيم"];
   for(var b=0;b<4;b++){
     var t=expected[idx+b];
     if(!t||!matchWord(t.w,bismillah[b]))return false;
@@ -3772,7 +4131,7 @@ function swallowPrefix(h){
   /* the text itself says بسم just ahead (e.g. 27:30) — do not eat it */
   for(var i=0;i<6&&listen.ptr+i<listen.expected.length;i++)
     if(matchWord(listen.expected[listen.ptr+i].w,"بسم")||
-       matchWord(listen.expected[listen.ptr+i].w,"اعوذ"))return false;
+       matchWord(listen.expected[listen.ptr+i].w,"أعوذ"))return false;
   var started=tryPrefix(h,listen.prefixPhrases,null);
   if(started){listen.prefixCands=started.cands;return true}
   return false;
@@ -3819,7 +4178,7 @@ function advanceTo(newPtr){
 }
 function processToken(h,noSplit){
   if(!h||listen.finished)return;
-  if(h==="امين"||h==="صدق")return; /* Ameen / Sadaqallah are not mistakes */
+  if((h==="امين"||h==="أمين"||h==="صدق"))return; /* Ameen / Sadaqallah are not mistakes */
   if(h.length===1&&!(listen.expected[listen.ptr]&&h===listen.expected[listen.ptr].w))
     return; /* one clipped letter is never a mistake */
   if(swallowPrefix(h))return;
@@ -4021,6 +4380,15 @@ function feedTokens(tokens){
       var first=listen.splitPending,exp=listen.expected[listen.ptr];
       listen.splitPending=null;clearTimeout(listen.splitTimer);
       if(exp&&(matchWord(first+h,exp.w)||(exp.wordIdx===0&&firstWordMatch(first+h,exp.w)))){advanceTo(listen.ptr+1);return}
+      /* split into three parts (المس تق يم): still a prefix of the
+         expected word, so keep waiting for the rest instead of
+         judging the first part on its own */
+      if(exp&&isPrefixOfWord(first+h,exp.w)){
+        listen.splitPending=first+h;
+        clearTimeout(listen.splitTimer);
+        listen.splitTimer=setTimeout(flushSplit,1500);
+        return;
+      }
       processToken(first,true);
     }
     processToken(h,false);
@@ -4473,6 +4841,15 @@ function commitInterim(flushAll){
     return;
   }
   var fresh=toks.slice(listen.interimCommitted,end);
+  /* Interim words that fit nothing are usually half-heard and about
+     to be revised by the recogniser — give them a moment to settle
+     instead of flagging a mistake the reader never made. If they
+     stay as they are, the flush judges them and a real mistake
+     still flags. */
+  if(!flushAll&&!tokensPlausible(fresh,listen.expected,listen.ptr)){
+    listen.interimTimer=setTimeout(function(){commitInterim(true)},2400);
+    return;
+  }
   listen.interimCommitted=end;
   listen.committedList=toks.slice(0,end);
   listen.dedupe=listen.dedupe.concat(fresh);
@@ -4532,8 +4909,8 @@ function startListening(){
   rec.lang="ar-SA";
   /* iPhone/iPad Safari stops continuous recognition almost immediately;
      short sessions with auto-restart are what actually keeps it listening. */
-  rec.continuous=!/iP(hone|ad|od)/.test(navigator.userAgent);
-  rec.interimResults=true;rec.maxAlternatives=1;
+  rec.continuous=!isIOSLike();
+  rec.interimResults=true;rec.maxAlternatives=5;
   rec.onstart=function(){
     listen.micStarted=true;listen.errorStreak=0;
     clearTimeout(listen.startWatchdog);
@@ -4552,7 +4929,7 @@ function startListening(){
     }
     var interim="";
     for(var i=ev.resultIndex;i<ev.results.length;i++){
-      var r=ev.results[i],txt=r[0]?r[0].transcript:"";
+      var r=ev.results[i],txt=bestTranscript(r,listen.expected,listen.ptr);
       if(r.isFinal){
         var tokens=arTokens(txt);
         /* Drop words already judged from a committed interim, wherever
@@ -4722,6 +5099,8 @@ document.addEventListener("click",function(e){
   var act=el.dataset.action, g=el.dataset.g!=null?+el.dataset.g:null;
   switch(act){
     case "nav": go(el.dataset.view); break;
+    case "menu-open": openDrawer(); break;
+    case "menu-close": closeDrawer(); break;
     case "theme": {
       var dark=document.documentElement.dataset.theme!=="dark";
       document.documentElement.dataset.theme=dark?"dark":"light";

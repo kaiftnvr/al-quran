@@ -14,7 +14,8 @@
 </head>
 <body>
 <div class="app">
-  <aside class="sidebar">
+  <aside class="sidebar" id="sidebar" aria-label="Main menu">
+    <button class="drawer-close" data-action="menu-close" aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
     <div class="brand">
       <div class="b-ar">القرآن الكريم</div>
       <div class="b-en">AL QURAN</div>
@@ -29,6 +30,7 @@
 
   <main>
     <div class="topbar">
+      <button class="menu-btn" data-action="menu-open" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false" id="menuBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
       <div class="t-brand"><span class="t-ar">القرآن الكريم</span><span class="t-en">AL QURAN</span></div>
       <button class="icon-btn" data-action="theme" aria-label="Toggle dark and light mode" id="themeBtnTop"></button>
     </div>
@@ -38,7 +40,8 @@
   </main>
 </div>
 
-<nav class="mobile-nav" id="mobileNav"></nav>
+<div class="drawer-scrim" id="drawerScrim" data-action="menu-close" hidden></div>
+<nav class="mobile-nav" id="mobileNav" aria-label="Quick navigation"></nav>
 
 <div class="player" id="player" aria-label="Audio player">
   <div class="player-top">
