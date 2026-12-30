@@ -7,6 +7,9 @@
   --hero-ink:#f5eedd; --shadow:0 18px 44px -18px rgba(11,61,46,.35);
   --ar-size:2rem; --tr-size:1rem;
   --radius:18px;
+  /* Pro Display jaisa font: iPhone/Mac par asli SF Pro, Android/Windows par Inter */
+  --font-ui:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,"Segoe UI",Roboto,"Helvetica Neue",Arial,system-ui,sans-serif;
+  --font-heading:var(--font-ui);
 }
 html[data-theme="dark"]{
   --bg:#071d16; --bg2:#0a2a1f; --card:#0d2f23; --card2:#0a271d;
@@ -15,7 +18,7 @@ html[data-theme="dark"]{
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Outfit,system-ui,sans-serif;
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-ui);font-weight:400;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
   transition:background .35s,color .35s}
 button,[role="button"],select,input{min-height:2.25rem;font-family:inherit}
@@ -25,6 +28,16 @@ html[data-theme="dark"] a{color:var(--gold2)}
 .ar{font-family:"Amiri Quran","Amiri",serif}
 .ar-ui{font-family:"Amiri",serif}
 .hi{font-family:"Tiro Devanagari Hindi",serif}
+
+/* ---------- Pro Display typography: heading Bold, paragraph Light ---------- */
+/* Arabic/Quran (.ar, .ar-ui, Amiri wali classes) is se bilkul nahi badalti */
+h1,h2,h3,h4,h5,h6{font-family:var(--font-heading);font-weight:700;letter-spacing:-.01em}
+p,li{font-weight:300}
+strong,b{font-weight:700}
+.ayah .a-en,.enc-en,.daily-card .d-en,.vp-intro,.vp-hint,.vp-foot,
+.sec-head p,.continue-card .ref,.progress-meta,footer{font-weight:300}
+.hero .h-en,.learn-hero .lh-en,.brand .b-en,.topbar .t-en{font-weight:700}
+.sec-head h2,.reader-head h2,.vp-head h2,.pg-title-en,.enc-one-title[lang="en"]{font-weight:700}
 
 /* ---------- layout ---------- */
 .app{display:flex;min-height:100dvh}
@@ -60,7 +73,7 @@ main{flex:1;min-width:0}
 .hero .bismillah{font-family:"Amiri Quran",serif;font-size:clamp(1.25rem,3.4vw,1.7rem);color:var(--gold2);line-height:2}
 .hero h1{font-family:"Amiri Quran",serif;font-weight:400;font-size:clamp(3.2rem,10vw,6rem);line-height:1.45;margin:.05em 0 0;
   text-shadow:0 6px 34px rgba(0,0,0,.45)}
-.hero .h-en{font-family:Marcellus,serif;font-size:clamp(1.15rem,3.4vw,1.7rem);letter-spacing:.42em;text-indent:.42em;margin-top:2px}
+.hero .h-en{font-family:var(--font-heading);font-size:clamp(1.15rem,3.4vw,1.7rem);letter-spacing:.42em;text-indent:.42em;margin-top:2px}
 .hero .h-welcome{max-width:620px;margin:18px auto 0;color:#d9e6d8;font-weight:300;font-size:1.02rem;line-height:1.75}
 .hero .orn-line{display:flex;align-items:center;gap:14px;max-width:420px;margin:22px auto 0;color:var(--gold)}
 .hero .orn-line::before,.hero .orn-line::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
@@ -82,7 +95,7 @@ section{margin-top:40px;animation:rise .5s ease both}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
-.sec-head h2{font-family:Marcellus,serif;font-weight:400;font-size:1.65rem;margin:0;color:var(--ink)}
+.sec-head h2{font-family:var(--font-heading);font-weight:700;font-size:1.65rem;margin:0;color:var(--ink)}
 .sec-head h2 .ar-ui{color:var(--gold);font-size:1.5rem;margin-left:8px}
 .sec-head p{margin:4px 0 0;color:var(--ink2);font-size:.92rem}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
@@ -105,7 +118,7 @@ html[data-theme="dark"] .icon-btn.on{background:var(--gold);color:#1d1503}
 .home-row{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;margin-top:24px;position:relative;z-index:2}
 .continue-card{padding:24px;background:linear-gradient(140deg,var(--card),var(--card2));border-top:3px solid var(--gold)}
 .continue-card .k{font-size:.74rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-weight:600}
-.continue-card h3{margin:8px 0 2px;font-size:1.35rem;font-weight:600}
+.continue-card h3{margin:8px 0 2px;font-size:1.35rem;font-weight:700}
 .continue-card .ref{color:var(--ink2);font-size:.92rem}
 .continue-card .snippet{font-family:"Amiri Quran",serif;font-size:1.45rem;line-height:2.1;direction:rtl;text-align:right;margin:10px 0 4px;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -163,7 +176,7 @@ html[data-theme="dark"] .surah-card .s-ar{color:var(--gold2)}
 .reader-head{margin-top:26px;padding:30px 26px;text-align:center;border-radius:24px;color:#f0e9d6;position:relative;overflow:hidden;
   background:radial-gradient(700px 300px at 50% -40%,rgba(227,200,120,.3),transparent 65%),linear-gradient(150deg,#06231a,#0b3d2e 60%,#0e513c)}
 .reader-head .r-ar{font-family:"Amiri Quran",serif;font-size:clamp(2.2rem,6vw,3.4rem);line-height:1.6;color:var(--gold2)}
-.reader-head h2{font-family:Marcellus,serif;font-weight:400;letter-spacing:.14em;margin:2px 0 6px;font-size:clamp(1.2rem,3.4vw,1.7rem)}
+.reader-head h2{font-family:var(--font-heading);font-weight:700;letter-spacing:.14em;margin:2px 0 6px;font-size:clamp(1.2rem,3.4vw,1.7rem)}
 .reader-head .r-meta{color:#cfe0cf;font-size:.92rem;font-weight:300}
 .reader-tools{position:sticky;top:0;z-index:30;margin-top:16px;padding:12px 14px;border-radius:16px;
   background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(10px);border:1px solid var(--line);
@@ -305,7 +318,7 @@ html[data-theme="dark"] .tarjuma-opt.vp-open{color:var(--gold2);border-color:var
 .vp-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;
   padding:16px 20px 12px;background:var(--card);border-bottom:1px solid var(--line)}
 .vp-head .vp-title{flex:1;min-width:0}
-.vp-head h2{margin:0;font-family:Marcellus,serif;font-weight:400;font-size:1.35rem}
+.vp-head h2{margin:0;font-family:var(--font-heading);font-weight:700;font-size:1.35rem}
 .vp-head h2 .ur{font-family:"Noto Nastaliq Urdu",serif;color:var(--gold);font-size:1.3rem;line-height:1.9}
 .vp-head p{margin:2px 0 0;color:var(--ink2);font-size:.88rem}
 .vp-close{flex:0 0 auto;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);
@@ -430,7 +443,7 @@ html[data-theme="dark"] .range-card .r-big{color:var(--gold2)}
 .test-opt:hover{border-color:var(--gold)}
 .test-opt .o-letter{flex:0 0 32px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;
   border:1.5px solid var(--gold);color:var(--emerald);background:var(--gold-soft);
-  font-family:Outfit,sans-serif;font-weight:700;font-size:.9rem;line-height:1}
+  font-family:var(--font-ui);font-weight:700;font-size:.9rem;line-height:1}
 html[data-theme="dark"] .test-opt .o-letter{color:var(--gold2)}
 .test-opt.picked{border-color:var(--emerald3);background:rgba(20,121,92,.12);box-shadow:0 0 0 2px rgba(20,121,92,.25)}
 html[data-theme="dark"] .test-opt.picked{border-color:var(--gold);background:rgba(201,162,75,.16);box-shadow:0 0 0 2px rgba(201,162,75,.3)}
@@ -474,7 +487,7 @@ html[data-theme="dark"] .res-line .wrong{color:#ff8a7a}
   background:radial-gradient(700px 320px at 50% -40%,rgba(74,222,128,.30),transparent 65%),
              linear-gradient(150deg,#06231a,#0b3d2e 60%,#0e513c)}
 .learn-hero .lh-ur{font-family:"Noto Nastaliq Urdu",serif;font-size:clamp(2.2rem,7vw,3.4rem);line-height:2;color:var(--gold2)}
-.learn-hero .lh-en{font-family:Marcellus,serif;letter-spacing:.34em;text-indent:.34em;font-size:1rem;color:#d9e6d8}
+.learn-hero .lh-en{font-family:var(--font-heading);letter-spacing:.34em;text-indent:.34em;font-size:1rem;color:#d9e6d8}
 .learn-hero p{max-width:620px;margin:14px auto 0;color:#d9e6d8;line-height:1.85;font-weight:300}
 .learn-hero p .ur{font-family:"Noto Nastaliq Urdu",serif;font-size:1.14rem;line-height:2.4}
 .learn-steps{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:24px}
@@ -648,7 +661,7 @@ html[data-theme="dark"] .reflect-body .r-verse{color:var(--gold2)}
 .pg-title-ar{font-family:"Amiri Quran",serif;font-size:calc(var(--bw)*.102);line-height:1.45;color:#0b3d2e;margin-top:2px}
 .pg-rule{display:flex;align-items:center;gap:10px;width:72%;margin:6px 0 5px;color:var(--gold);font-size:.8rem}
 .pg-rule::before,.pg-rule::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
-.pg-title-en{font-family:Marcellus,serif;letter-spacing:.1em;font-size:calc(var(--bw)*.056);color:#17302a;line-height:1.5}
+.pg-title-en{font-family:var(--font-heading);letter-spacing:.1em;font-size:calc(var(--bw)*.056);color:#17302a;line-height:1.5}
 .pg-sub{margin-top:4px;font-size:calc(var(--bw)*.047);color:#5c6b5e;line-height:1.6}
 .book-leaf{position:absolute;inset:0;transform-origin:100% 50%;transform-style:preserve-3d;transform:rotateY(0deg)}
 .leaf-face{position:absolute;inset:0;border-radius:8px 3px 3px 8px;backface-visibility:hidden;-webkit-backface-visibility:hidden;
@@ -984,11 +997,11 @@ html[data-theme="dark"] .enc-cat-title{color:var(--gold2)}
 .enc-item{text-align:left;width:100%}
 .enc-item-title{display:block;font-family:"Noto Nastaliq Urdu",serif;font-size:1.12rem;line-height:2.15}
 .enc-item-title[lang="hi"]{font-family:"Tiro Devanagari Hindi",serif;line-height:1.8}
-.enc-item-title[lang="en"]{font-family:Outfit,system-ui,sans-serif;font-size:1rem;line-height:1.6}
+.enc-item-title[lang="en"]{font-family:var(--font-ui);font-size:1rem;line-height:1.6}
 .enc-one{margin-top:20px}
 .enc-one-title{font-family:"Noto Nastaliq Urdu",serif;font-size:1.35rem;line-height:2.2;margin:14px 0 4px}
 .enc-one-title[lang="hi"]{font-family:"Tiro Devanagari Hindi",serif;line-height:1.7}
-.enc-one-title[lang="en"]{font-family:Outfit,system-ui,sans-serif;font-size:1.15rem;line-height:1.55}
+.enc-one-title[lang="en"]{font-family:var(--font-ui);font-size:1.15rem;line-height:1.55}
 .enc-hi{font-family:"Tiro Devanagari Hindi",serif;font-size:1.12rem;line-height:1.95;margin:12px 0 2px;
   padding-top:12px;border-top:1px dashed var(--line);color:var(--ink2)}
 .enc-en{font-size:1.02rem;line-height:1.8;margin:12px 0 2px;padding-top:12px;
@@ -996,7 +1009,7 @@ html[data-theme="dark"] .enc-cat-title{color:var(--gold2)}
 .enc-sec{margin-top:18px;padding-top:14px;border-top:1px dashed var(--line)}
 .enc-sec h4{font-family:"Noto Nastaliq Urdu",serif;font-size:1.15rem;line-height:2;margin:0 0 4px;color:var(--emerald3)}
 .enc-sec h4[lang="hi"]{font-family:"Tiro Devanagari Hindi",serif}
-.enc-sec h4[lang="en"]{font-family:Outfit,system-ui,sans-serif;font-size:.82rem;letter-spacing:.18em;text-transform:uppercase}
+.enc-sec h4[lang="en"]{font-family:var(--font-ui);font-size:.82rem;letter-spacing:.18em;text-transform:uppercase}
 html[data-theme="dark"] .enc-sec h4{color:var(--gold2)}
 .enc-sec .hd-ur,.enc-sec .enc-hi,.enc-sec .enc-en{border-top:0;padding-top:0;margin-top:2px}
 .enc-hints{margin:4px 0 0;padding-inline-start:22px}
