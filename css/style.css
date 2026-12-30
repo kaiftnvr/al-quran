@@ -1073,3 +1073,28 @@ html[data-theme="dark"] .enc-sec h4{color:var(--gold2)}
   .topbar .t-en{display:none}
   .mobile-nav button{font-size:.58rem}
 }
+
+/* Qasas-ul-Anbiya stories */
+.qasas-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin:14px 0 26px}
+.qasas-card{text-align:left;padding:18px;display:flex;flex-direction:column;gap:8px;font:inherit;color:inherit;width:100%}
+button.qasas-card{cursor:pointer}
+.qasas-card-title{margin:0;font-size:1.08rem;line-height:1.6;color:var(--emerald2)}
+html[data-theme="dark"] .qasas-card-title{color:var(--gold2)}
+.qasas-card-title.qasas-ur,.qasas-body.qasas-ur{font-family:"Noto Nastaliq Urdu",serif;line-height:2.2}
+.qasas-card-title.qasas-hi,.qasas-body.qasas-hi{font-family:"Tiro Devanagari Hindi",serif;line-height:1.9}
+.qasas-desc{margin:0;font-weight:300;line-height:1.75;color:var(--ink2)}
+.qasas-desc[lang="ur"]{font-family:"Noto Nastaliq Urdu",serif;line-height:2.15}
+.qasas-desc[lang="hi"]{font-family:"Tiro Devanagari Hindi",serif}
+.qasas-author{margin:0;font-size:.86rem;color:var(--ink2)}
+.qasas-card .qasas-source{margin-top:auto;text-align:left}
+.qasas-read{align-self:flex-start}
+.qasas-pdf{margin:14px 0 0;display:flex;gap:10px;flex-wrap:wrap}
+.qasas-one .qasas-source{text-align:left}
+.qasas-body{margin-top:16px;font-weight:300;font-size:1.04rem;line-height:1.9}
+.qasas-body h2{font-weight:700;font-size:1.25rem;margin:26px 0 8px;color:var(--emerald2)}
+html[data-theme="dark"] .qasas-body h2{color:var(--gold2)}
+.qasas-body p{margin:0 0 14px;text-align:justify}
+.qasas-body ul{margin:0 0 18px;padding-inline-start:22px}
+.qasas-body li{margin:4px 0}
+.qasas-body a{color:var(--emerald3)}
+html[data-theme="dark"] .qasas-body a{color:var(--gold2)}

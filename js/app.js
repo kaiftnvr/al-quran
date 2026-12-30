@@ -108,10 +108,11 @@ var NAV = [
  ["search","Search",I.search],["bookmarks","Bookmarks",I.bookmark],
  ["learning","Learning",I.learn],
  ["hadith","حدیث",I.hadith],
- ["encyclopedia","موسوعہ حدیث",I.book]
+ ["encyclopedia","موسوعہ حدیث",I.book],
+ ["stories","قصص الانبیاء",I.book]
 ];
 function navLabel(n){
-  var ur = (n[0]==="qa"||n[0]==="test"||n[0]==="hadith"||n[0]==="encyclopedia");
+  var ur = (n[0]==="qa"||n[0]==="test"||n[0]==="hadith"||n[0]==="encyclopedia"||n[0]==="stories");
   return '<span'+(ur?' class="ur" lang="ur" dir="rtl"':"")+'>'+n[1]+'</span>';
 }
 function renderNav(){
@@ -469,7 +470,7 @@ function footerHTML(){
    'Arabic Uthmani text via <a href="https://quran.com" target="_blank" rel="noopener">Quran.com</a> · '+
    'Urdu translation: Fateh Muhammad Jalandhry · English translation: Saheeh International · Hindi translation: Muhammad Farooq Khan &amp; Muhammad Ahmed, via '+
    '<a href="https://alquran.cloud" target="_blank" rel="noopener">AlQuran Cloud</a> · '+
-   'Recitation audio via the Islamic Network CDN · Hadith: Sahih al-Bukhari · Hadith Encyclopedia: <a href="https://hadeethenc.com" target="_blank" rel="noopener">HadeethEnc.com</a>.<br>AL QURAN — القرآن الكريم · 114 Surahs · 30 Parahs · 6,236 Ayahs</footer>';
+   'Recitation audio via the Islamic Network CDN · Hadith: Sahih al-Bukhari · Hadith Encyclopedia: <a href="https://hadeethenc.com" target="_blank" rel="noopener">HadeethEnc.com</a> · Stories of the Prophets: <a href="https://islamhouse.com" target="_blank" rel="noopener">IslamHouse.com</a>.<br>AL QURAN — القرآن الكريم · 114 Surahs · 30 Parahs · 6,236 Ayahs</footer>';
 }
 function ayahActions(g){
   var bm = state.bookmarks.has(g);
@@ -570,6 +571,9 @@ function homeHTML(){
     '<div class="card home-qa-card"><div class="hq-ur" lang="ur" dir="rtl">موسوعہ حدیث</div>'+
       '<p>ہزاروں احادیث موضوع کے حساب سے، عربی متن، ترجمہ اور آسان شرح کے ساتھ — اردو، ہندی اور انگریزی میں۔ Source: HadeethEnc.com</p>'+
       '<button class="btn primary" data-action="nav" data-view="encyclopedia">'+I.book+' <span class="ur" lang="ur">موسوعہ کھولیں</span></button></div>'+
+    '<div class="card home-qa-card"><div class="hq-ur" lang="ur" dir="rtl">قصص الانبیاء</div>'+
+      '<p>Stories of the Prophets — Adam, Nuh, Ibrahim, Musa and Isa (peace be upon them), the Seerah, and Urdu Qasas-ul-Anbiya by Ibn Kathir. Source: IslamHouse.com</p>'+
+      '<button class="btn primary" data-action="nav" data-view="stories">'+I.book+' <span class="ur" lang="ur">قصص پڑھیں</span></button></div>'+
 '</div>';
 
   h+='<section><div class="sec-head"><div><h2>The 30 Parahs<span class="ar-ui">الأجزاء</span></h2>'+
@@ -3334,6 +3338,7 @@ function render(){
   else if(state.view==="test")v.innerHTML=testHTML();
   else if(state.view==="hadith")v.innerHTML=hadithHTML();
   else if(state.view==="encyclopedia")v.innerHTML=encyclopediaHTML();
+  else if(state.view==="stories")v.innerHTML=storiesHTML();
   else if(state.view==="learning")v.innerHTML=learningHTML();
   else if(state.view==="learn-reader")v.innerHTML=learnReaderHTML();
   renderNav();
@@ -5224,6 +5229,8 @@ document.addEventListener("click",function(e){
       else if(enc.screen==="list"){enc.list=[];encLoadList(1)}
       else encLoadCats();
       break;
+    case "qasas-open": stopSpeak(); qasasOpenId=el.dataset.id; render(); window.scrollTo({top:0}); break;
+    case "qasas-back": stopSpeak(); qasasOpenId=null; render(); window.scrollTo({top:0}); break;
     case "enc-cat": stopSpeak(); encOpenCat(el.dataset.id,el.dataset.title); break;
     case "enc-open": stopSpeak(); encOpenOne(el.dataset.id); break;
     case "enc-more": encLoadList(enc.page+1); break;
@@ -5396,6 +5403,65 @@ function encErrorHTML(){
 function encLoadingHTML(){
   return '<div class="loader" style="padding:60px 0"><div class="l-ar">الحديث</div><p>'+
     esc(encL().loading)+'</p></div>';
+}
+
+/* ================= Qasas-ul-Anbiya (Stories of the Prophets) =================
+   Text complete and unchanged, stored offline with permission.
+   Source: IslamHouse.com — every story/book shows its title, author/website
+   and "Source: IslamHouse.com" with the link of its page. */
+var qasasOpenId=null;
+function qasasItems(){return window.QASAS_DATA||[]}
+function qasasDir(it){return it.lang==="ur"?' dir="rtl"':''}
+function qasasFontCls(it){return it.lang==="ur"?"qasas-ur":(it.lang==="hi"?"qasas-hi":"qasas-en")}
+function qasasSourceHTML(it){
+  return '<p class="enc-source qasas-source">'+esc(it.title)+
+    (it.author?' · '+esc(it.author):'')+
+    '<br>Source: <a href="'+esc(it.url)+'" target="_blank" rel="noopener">IslamHouse.com</a> · '+
+    '<a href="'+esc(it.url)+'" target="_blank" rel="noopener">'+esc(it.url)+'</a></p>';
+}
+function storiesHTML(){
+  var items=qasasItems();
+  var head='<div class="wrap"><section class="qa-head" style="margin-top:34px">'+
+    '<div class="sec-head"><div><h2>Qasas-ul-Anbiya <span class="ur" lang="ur" dir="rtl">قصص الانبیاء</span></h2>'+
+    '<p>Stories of the Prophets (peace be upon them) and the Seerah — English, Urdu and Hindi. '+
+    'Source: IslamHouse.com</p></div></div>';
+  if(!items.length)return head+'<p class="enc-source">Stories are loading…</p></section></div>'+footerHTML();
+  var open=null;
+  for(var i=0;i<items.length;i++)if(items[i].id===qasasOpenId)open=items[i];
+  if(open&&open.kind==="story"){
+    return head+'<button class="btn" data-action="qasas-back">← All Stories</button>'+
+      '<article class="hd-card hd-open enc-one qasas-one">'+
+      '<h3 class="enc-one-title" lang="'+open.lang+'"'+qasasDir(open)+'>'+esc(open.title)+'</h3>'+
+      (open.desc?'<p class="qasas-desc" lang="'+open.lang+'"'+qasasDir(open)+'>'+esc(open.desc)+'</p>':'')+
+      '<div class="qasas-body '+qasasFontCls(open)+'" lang="'+open.lang+'"'+qasasDir(open)+'>'+open.html+'</div>'+
+      qasasSourceHTML(open)+
+      '<p class="qasas-pdf"><a class="btn" href="'+esc(open.pdf)+'" target="_blank" rel="noopener">Original PDF · IslamHouse.com</a></p>'+
+      '</article></section></div>'+footerHTML();
+  }
+  function card(it){
+    var tag=it.lang==="en"?"English":(it.lang==="ur"?"اردو":"हिन्दी");
+    var inner='<span class="qa-cat-tag">'+tag+'</span>'+
+      '<h3 class="qasas-card-title '+qasasFontCls(it)+'" lang="'+it.lang+'"'+qasasDir(it)+'>'+esc(it.title)+'</h3>'+
+      (it.desc?'<p class="qasas-desc" lang="'+it.lang+'"'+qasasDir(it)+'>'+esc(it.desc)+'</p>':'')+
+      '<p class="qasas-author">'+esc(it.author||"")+'</p>'+
+      '<p class="enc-source qasas-source">Source: IslamHouse.com</p>';
+    if(it.kind==="story")
+      return '<button class="card qasas-card" data-action="qasas-open" data-id="'+it.id+'">'+inner+
+        '<span class="btn primary qasas-read">Read Story</span></button>';
+    return '<div class="card qasas-card">'+inner+
+      '<p class="qasas-pdf"><a class="btn primary" href="'+esc(it.pdf)+'" target="_blank" rel="noopener">Read Book (PDF'+(it.size?' · '+esc(it.size):'')+')</a> '+
+      '<a class="btn" href="'+esc(it.url)+'" target="_blank" rel="noopener">IslamHouse Page</a></p></div>';
+  }
+  var en=items.filter(function(x){return x.lang==="en"});
+  var ur=items.filter(function(x){return x.lang==="ur"});
+  var hi=items.filter(function(x){return x.lang==="hi"});
+  var body='<h3 class="enc-cat-title" lang="en">English — Stories &amp; Seerah</h3>'+
+    '<div class="qasas-grid">'+en.map(card).join("")+'</div>'+
+    '<h3 class="enc-cat-title" lang="ur" dir="rtl">اردو — قصص الانبیاء و سیرت</h3>'+
+    '<div class="qasas-grid">'+ur.map(card).join("")+'</div>'+
+    '<h3 class="enc-cat-title" lang="hi">हिन्दी — संक्षिप्त जीवनी</h3>'+
+    '<div class="qasas-grid">'+hi.map(card).join("")+'</div>';
+  return head+body+'</section></div>'+footerHTML();
 }
 function encyclopediaHTML(){
   var L=encL();
